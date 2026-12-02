@@ -2,7 +2,7 @@
 
 Aplicação web para estudar para o concurso de **Analista de TI do Banco Central (banca Cebraspe)**. Ela junta o que normalmente fica espalhado em planilhas, PDFs e apps de flashcards: o que estudar primeiro, quando revisar, como está o desempenho e como treinar a prova discursiva.
 
-**Acesse:** _link da Vercel (será preenchido após o deploy)_
+**Acesse:** https://aprova-isabela.vercel.app
 
 ![Tela Hoje: assuntos do dia, contagem regressiva para a prova e a semana planejada](docs/hoje.jpg)
 
