@@ -404,6 +404,9 @@ footer{margin-top:36px;font-size:12.5px;color:var(--muted);border-top:1px dashed
 
 nav.tabs a b.q{background:var(--accent);color:var(--accent-ink)}
 html:not(.ai-on) .ai{display:none!important}
+html.ai-on .noai{display:none!important}
+.noai{margin:14px 0 4px;font-size:.92rem;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.noai button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 4px;line-height:1}
 html:not(.ai-img) .aiimg{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .aiimg{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -789,16 +792,16 @@ a.dm.st-dom{background:var(--ok)}a.dm.st-aten{background:var(--warn)}a.dm.st-ref
   <a href="#cronograma" data-r="cronograma">Cronograma</a>
   <a href="#revisoes" data-r="revisoes">Revisões</a>
   <a href="#flashcards" data-r="flashcards">Flashcards</a>
-  <a href="#feynman" data-r="feynman">Feynman</a>
+  <a href="#feynman" data-r="feynman" class="ai">Feynman</a>
   <a href="#discursivas" data-r="discursivas">Discursivas</a>
   <a href="#normativos" data-r="normativos">Normativos</a>
   <a href="#evolucao" data-r="evolucao">Evolução</a>
-  <a href="#simulados" data-r="simulados">Simulado</a>
+  <a href="#simulados" data-r="simulados" class="ai">Simulado</a>
   <a href="#materias" data-r="materias">Matérias</a>
   <a href="#explicacoes" data-r="explicacoes">Explicações salvas</a>
  </nav>
 </aside>
-<div class="wrap"><main id="app"></main>
+<div class="wrap"><div class="note noai" id="noai" role="note"><span><b>Versão pública.</b> Tudo funciona e fica salvo só neste navegador. Os recursos com ✦ (gerar itens, técnica de Feynman, simulados e explicações) usam o Claude e só funcionam na versão aberta no claude.ai.</span><button type="button" aria-label="Fechar aviso" onclick="this.parentNode.remove();try{localStorage.setItem('noai-ok','1')}catch(e){}">×</button></div><script>try{if(localStorage.getItem('noai-ok'))document.getElementById('noai').remove()}catch(e){}</script><main id="app"></main>
 <footer>Estudo para o concurso de Analista de TI do Banco Central, com o edital BCB nº 1/2024 (Cebraspe) como base, enquanto o novo edital não sai. O Radar é uma estimativa; os horários do cronograma são sugestões. Os flashcards, as discursivas e as fichas de normas são autorais, no estilo Cebraspe: confira a redação oficial das normas. Questões de bancos pagos não são copiadas: use o botão "Treinar no QConcursos" de cada assunto. Os recursos com ✦ usam o Claude (Sonnet 5.5, esforço médio) e gastam o seu limite de uso.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1270,7 +1273,7 @@ function poolFor(src){const t=today();
 function vFc(){
  if(SES&&SES.i<SES.list.length)return renderCard();
  if(SES&&SES.i>=SES.list.length&&SES.list.length)return renderEnd();
- const srcs=[["fila","Fila de hoje"],["concluidos","Assuntos que concluí"],["ineditos","Ainda não vistos"],["errados","Só os que errei"],["dificeis","Nível difícil"],["pdf","Minhas questões (PDF)"],["gerados","Criados pelo Claude"],["materia","Por matéria"]];
+ const srcs=[["fila","Fila de hoje"],["concluidos","Assuntos que concluí"],["ineditos","Ainda não vistos"],["errados","Só os que errei"],["dificeis","Nível difícil"],["pdf","Minhas questões (PDF)"],...(SAMPLE||ALLC.some(c=>c.gen)?[["gerados","Criados pelo Claude"]]:[]),["materia","Por matéria"]];
  const pool=poolFor(fsrc);const cs=cardStats(ALLC);
  const matsWith=MATS.filter(m=>ALLC.some(c=>BYKEY[c.k]&&BYKEY[c.k].mat===m));
  const concl=TOPK.filter(k=>isDone(BYKEY[k].id));
@@ -1296,7 +1299,7 @@ function vFc(){
   <div class="aiout" id="exOut" hidden></div></div>
  <div class="card" style="margin-top:12px"><div class="head"><h3>Seu desempenho</h3><button class="btn sm ghost" id="cpy">Copiar erros</button></div>
   <div class="kpis"><div class="kpi"><b>${Object.keys(S.cards).length}/${ALLC.length}</b><span>itens já vistos</span></div><div class="kpi"><b>${cs.n}</b><span>respostas</span></div><div class="kpi"><b>${cs.n?Math.round(cs.ok/cs.n*100)+"%":"–"}</b><span>de acerto</span></div><div class="kpi"><b>${ALLC.filter(c=>S.cards[c.id]&&S.cards[c.id].last===0).length}</b><span>para refazer</span></div></div>
-  <p class="mono muted" style="margin:12px 0 0">${ALLC.filter(c=>!c.gen).length} itens fixos em ${Object.keys(CARDS).length} assuntos + ${ALLC.filter(c=>c.gen).length} criados pelo Claude. Calibração e tipos de erro estão na aba Evolução.</p></div></div>`;
+  <p class="mono muted" style="margin:12px 0 0">${ALLC.filter(c=>!c.gen).length} itens fixos em ${Object.keys(CARDS).length} assuntos${(n=>n?` + ${n} criados pelo Claude`:"")(ALLC.filter(c=>c.gen).length)}. Calibração e tipos de erro estão na aba Evolução.</p></div></div>`;
  $$(".filters button",app).forEach(b=>b.onclick=()=>{fsrc=b.dataset.s;vFc();});
  const fm=$("#fmat");if(fm)fm.onchange=()=>{fmat=fm.value;vFc();};
  const fnn=$("#fn");if(fnn)fnn.onchange=e=>{fn=+e.target.value;};
@@ -2277,7 +2280,7 @@ function vExplicacoes(){const ix=qIdx();const ids=Object.keys(ix).sort((a,b)=>((
  const grp=(tipo,tit,vazio)=>{const L=ids.filter(id=>ix[id].tipo===tipo);return `<section class="sec"><h3 style="margin-bottom:10px">${tit} <span class="mono muted">${L.length}</span></h3>${L.length?`<div class="dlist">${L.map(id=>`<div class="drow xrow"><a href="#${esc(id)}" data-x="${esc(id)}" class="tt"><b>${esc(ix[id].t)}</b><span>salva em ${esc(fmt(ix[id].em||today()))}</span></a><button class="btn sm ghost" data-del="${esc(id)}">Apagar</button></div>`).join("")}</div>`:`<div class="card empty">${vazio}</div>`}</section>`;};
  app.innerHTML=`<div class="head"><h2>Explicações salvas</h2><span class="mono muted">ficam salvas até você apagar</span></div>
  <p class="muted" style="margin:6px 0 0">Nas explicações você grifa com as mesmas cores dos normativos e inclui dicas e a sua própria explicação em cada trecho.</p>
- ${grp("q","Pesquisas",`Nenhuma ainda. Use o campo "Pesquisar" na barra lateral; quando não houver fonte no site, o Claude gera a explicação.`)}
+ ${grp("q","Pesquisas",`Nenhuma ainda. Use o campo "Pesquisar" na barra lateral${SAMPLE?"; quando não houver fonte no site, o Claude gera a explicação":""}.`)}
  ${grp("x","Subtemas",`Nenhuma ainda. Abra um subtema em "Matérias" na barra lateral e toque em "Gerar explicação".`)}`;
  $$("[data-x]",app).forEach(a=>a.addEventListener("click",()=>{XFROM="#explicacoes";}));
  $$("[data-del]",app).forEach(b=>b.onclick=()=>askOk(`Apagar a explicação "${ix[b.dataset.del].t}", com seus grifos e dicas?`,"Apagar").then(async ok=>{if(!ok)return;await eDel(b.dataset.del);toast("Explicação apagada.");vExplicacoes();}));}
